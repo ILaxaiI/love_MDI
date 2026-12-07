@@ -24,6 +24,8 @@
 #include "math/MathModule.h"
 #include "common/Range.h"
 
+#include <iostream>
+
 // glslang
 #include "libraries/glslang/glslang/Public/ShaderLang.h"
 #include "libraries/glslang/glslang/Public/ResourceLimits.h"
@@ -623,6 +625,10 @@ std::string Shader::createShaderStageCode(Graphics *gfx, ShaderStageType stage, 
 	
 	if (gfx->getCapabilities().features[Graphics::FEATURE_SHADER_LAYER] && stage == SHADERSTAGE_VERTEX)
 		ss << "#extension GL_ARB_shader_viewport_layer_array : enable\n";
+		
+	//if(info.language == LANGUAGE_GLSL4) {
+	//	ss << "#extension GL_ARB_shader_draw_parameters : require\n";
+	//}
 
 	for (const auto &def : options.defines)
 		ss << "#define " + def.first + " " + def.second + "\n";
@@ -644,7 +650,8 @@ std::string Shader::createShaderStageCode(Graphics *gfx, ShaderStageType stage, 
 		throw love::Exception("Unknown shader entry point %d", info.stages[stage]);
 	ss << "#line 1\n";
 	ss << code;
-
+	
+	
 	return ss.str();
 }
 

@@ -974,8 +974,10 @@ void Graphics::draw(const DrawCommand &cmd)
 			commandBuffers.at(currentFrame),
 			(VkBuffer) cmd.indirectBuffer->getHandle(),
 			cmd.indirectBufferOffset,
-			1,
-			0);
+			
+			std::max(1u, cmd.indirectBufferCount),
+
+			cmd.indirectBuffer->getArrayStride());
 	}
 	else
 	{

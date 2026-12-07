@@ -714,20 +714,20 @@ void Mesh::updateVertexAttributes(Graphics *gfx)
 
 void Mesh::draw(Graphics *gfx, const love::Matrix4 &m)
 {
-	drawInternal(gfx, m, 1, nullptr, 0);
+	drawInternal(gfx, m, 1, nullptr, 0, 0);
 }
 
 void Mesh::drawInstanced(Graphics *gfx, const Matrix4 &m, int instancecount)
 {
-	drawInternal(gfx, m, instancecount, nullptr, 0);
+	drawInternal(gfx, m, instancecount, nullptr, 0, 0);
 }
 
-void Mesh::drawIndirect(Graphics *gfx, const Matrix4 &m, Buffer *indirectargs, int argsindex)
+void Mesh::drawIndirect(Graphics *gfx, const Matrix4 &m, Buffer *indirectargs, int argsindex, int argscount)
 {
-	drawInternal(gfx, m, 0, indirectargs, argsindex);
+	drawInternal(gfx, m, 0, indirectargs, argsindex, argscount);
 }
 
-void Mesh::drawInternal(Graphics *gfx, const Matrix4 &m, int instancecount, Buffer *indirectargs, int argsindex)
+void Mesh::drawInternal(Graphics *gfx, const Matrix4 &m, int instancecount, Buffer *indirectargs, int argsindex, int argscount)
 {
 	if (vertexCount <= 0 || (instancecount <= 0 && indirectargs == nullptr))
 		return;
@@ -816,6 +816,7 @@ void Mesh::drawInternal(Graphics *gfx, const Matrix4 &m, int instancecount, Buff
 
 		cmd.indirectBuffer = indirectargs;
 		cmd.indirectBufferOffset = argsindex * (indirectargs != nullptr ? indirectargs->getArrayStride() : 0);
+		cmd.indirectBufferCount = argscount;
 
 		if (cmd.indexCount > 0)
 			gfx->draw(cmd);
@@ -837,6 +838,7 @@ void Mesh::drawInternal(Graphics *gfx, const Matrix4 &m, int instancecount, Buff
 
 		cmd.indirectBuffer = indirectargs;
 		cmd.indirectBufferOffset = argsindex * (indirectargs != nullptr ? indirectargs->getArrayStride() : 0);
+		cmd.indirectBufferCount = argscount;
 
 		if (cmd.vertexCount > 0)
 			gfx->draw(cmd);

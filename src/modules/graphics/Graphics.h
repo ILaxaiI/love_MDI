@@ -249,6 +249,9 @@ public:
 		Buffer *indirectBuffer = nullptr;
 		size_t indirectBufferOffset = 0;
 
+		//0 Defaults to drawIndirect, >0 multidraws
+		uint32_t indirectBufferCount = 0;
+
 		Texture *texture = nullptr;
 
 		// TODO: This should be moved out to a state transition API?
@@ -276,6 +279,9 @@ public:
 
 		Buffer *indirectBuffer = nullptr;
 		size_t indirectBufferOffset = 0;
+		
+		//0 Defaults to drawIndirect, >0 multidraws
+		uint32_t indirectBufferCount = 0;
 
 		Texture *texture = nullptr;
 
@@ -750,7 +756,7 @@ public:
 	void drawLayer(Texture *texture, int layer, const Matrix4 &m);
 	void drawLayer(Texture *texture, int layer, Quad *quad, const Matrix4 &m);
 	void drawInstanced(Mesh *mesh, const Matrix4 &m, int instancecount);
-	void drawIndirect(Mesh *mesh, const Matrix4 &m, Buffer *indirectargs, int argsindex);
+	void drawIndirect(Mesh *mesh, const Matrix4 &m, Buffer *indirectargs, int argsindex, int argscount);
 
 	void drawFromShader(PrimitiveType primtype, int vertexcount, int instancecount, Texture *maintexture);
 	void drawFromShader(Buffer *indexbuffer, int indexcount, int instancecount, int startindex, Texture *maintexture);

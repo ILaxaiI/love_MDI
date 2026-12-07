@@ -3352,7 +3352,29 @@ int w_drawIndirect(lua_State *L)
 
 	luax_checkstandardtransform(L, 4, [&](const Matrix4 &m)
 	{
-		luax_catchexcept(L, [&]() { instance()->drawIndirect(t, m, argsbuffer, argsindex); });
+		luax_catchexcept(L, [&]() { instance()->drawIndirect(t, m, argsbuffer, argsindex, 0); });
+	});
+
+	return 0;
+}
+
+
+int w_multiDrawIndirect(lua_State *L)
+{
+	Mesh *t = luax_checkmesh(L, 1);
+	Buffer *argsbuffer = luax_checkbuffer(L, 2);
+	int argsindex = (int) luaL_checkinteger(L, 3) - 1;
+	
+	int argscount = (int) luaL_checkinteger(L, 4);
+	if(argscount < 1)
+		luaL_error(L, "Multidraw count must be greater than 0");
+	if(argsindex + argscount > argsbuffer->getArrayLength())
+		luaL_error(L, "Multidraw offset + count must be less than than buffer size");
+	
+
+	luax_checkstandardtransform(L, 5, [&](const Matrix4 &m)
+	{
+		luax_catchexcept(L, [&]() { instance()->drawIndirect(t, m, argsbuffer, argsindex, argscount); });
 	});
 
 	return 0;
@@ -4152,6 +4174,7 @@ static const luaL_Reg functions[] =
 	{ "drawLayer", w_drawLayer },
 	{ "drawInstanced", w_drawInstanced },
 	{ "drawIndirect", w_drawIndirect },
+	{ "multiDrawIndirect", w_multiDrawIndirect },
 	{ "drawFromShader", w_drawFromShader },
 	{ "drawFromShaderIndirect", w_drawFromShaderIndirect },
 

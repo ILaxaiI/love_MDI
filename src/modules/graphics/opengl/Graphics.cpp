@@ -578,7 +578,11 @@ void Graphics::draw(const DrawCommand &cmd)
 	if (cmd.indirectBuffer != nullptr)
 	{
 		gl.bindBuffer(BUFFERUSAGE_INDIRECT_ARGUMENTS, (GLuint) cmd.indirectBuffer->getHandle());
-		glDrawArraysIndirect(glprimitivetype, BUFFER_OFFSET(cmd.indirectBufferOffset));
+		if(cmd.indirectBufferCount > 0) {
+			glDrawArraysIndirect(glprimitivetype, BUFFER_OFFSET(cmd.indirectBufferOffset));
+		} else {
+			glMultiDrawArraysIndirect(glprimitivetype, BUFFER_OFFSET(cmd.indirectBufferOffset), cmd.indirectBufferCount, cmd.indirectBuffer->getArrayStride());
+		}
 	}
 	else if (cmd.instanceCount > 1)
 		glDrawArraysInstanced(glprimitivetype, cmd.vertexStart, cmd.vertexCount, cmd.instanceCount);
@@ -616,12 +620,19 @@ void Graphics::draw(const DrawIndexedCommand &cmd)
 
 	gl.bindBuffer(BUFFERUSAGE_INDEX, cmd.indexBuffer->getHandle());
 
-	if (cmd.indirectBuffer != nullptr)
-	{
 		// Note: OpenGL doesn't support indirect indexed draws with a non-zero
 		// index buffer offset.
-		gl.bindBuffer(BUFFERUSAGE_INDIRECT_ARGUMENTS, (GLuint) cmd.indirectBuffer->getHandle());
 		glDrawElementsIndirect(glprimitivetype, gldatatype, BUFFER_OFFSET(cmd.indirectBufferOffset));
+	
+	
+	if (cmd.indirectBuffer != nullptr)
+	{
+		gl.bindBuffer(BUFFERUSAGE_INDIRECT_ARGUMENTS, (GLuint) cmd.indirectBuffer->getHandle());
+		if(cmd.indirectBufferCount > 0) {
+			glDrawElementsIndirect(glprimitivetype, gldatatype,  BUFFER_OFFSET(cmd.indirectBufferOffset));
+		} else {
+			glMultiDrawElementsIndirect(glprimitivetype, gldatatype,  BUFFER_OFFSET(cmd.indirectBufferOffset), cmd.indirectBufferCount, cmd.indirectBuffer->getArrayStride());
+		}
 	}
 	else if (cmd.instanceCount > 1)
 		glDrawElementsInstanced(glprimitivetype, cmd.indexCount, gldatatype, gloffset, cmd.instanceCount);
@@ -1633,7 +1644,9 @@ void Graphics::getAPIStats(int &shaderswitches) const
 }
 
 void Graphics::initCapabilities()
-{
+{	
+
+
 	capabilities.features[FEATURE_MULTI_RENDER_TARGET_FORMATS] = true;
 	capabilities.features[FEATURE_CLAMP_ZERO] = gl.isClampZeroOneTextureWrapSupported();
 	capabilities.features[FEATURE_CLAMP_ONE] = gl.isClampZeroOneTextureWrapSupported();

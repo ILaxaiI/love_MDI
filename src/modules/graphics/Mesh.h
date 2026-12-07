@@ -183,7 +183,7 @@ public:
 	void draw(Graphics *gfx, const Matrix4 &m) override;
 
 	void drawInstanced(Graphics *gfx, const Matrix4 &m, int instancecount);
-	void drawIndirect(Graphics *gfx, const Matrix4 &m, Buffer *indirectargs, int argsindex);
+	void drawIndirect(Graphics *gfx, const Matrix4 &m, Buffer *indirectargs, int argsindex, int argscount);
 
 	static std::vector<Buffer::DataDeclaration> getDefaultVertexFormat();
 
@@ -198,7 +198,7 @@ private:
 
 	void updateVertexAttributes(Graphics *gfx);
 
-	void drawInternal(Graphics *gfx, const Matrix4 &m, int instancecount, Buffer *indirectargs, int argsindex);
+	void drawInternal(Graphics *gfx, const Matrix4 &m, int instancecount, Buffer *indirectargs, int argsindex, int argscount);
 
 	std::vector<Buffer::DataMember> vertexFormat;
 
