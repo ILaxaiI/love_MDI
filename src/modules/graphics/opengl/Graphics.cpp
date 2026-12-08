@@ -578,7 +578,7 @@ void Graphics::draw(const DrawCommand &cmd)
 	if (cmd.indirectBuffer != nullptr)
 	{
 		gl.bindBuffer(BUFFERUSAGE_INDIRECT_ARGUMENTS, (GLuint) cmd.indirectBuffer->getHandle());
-		if(cmd.indirectBufferCount > 0) {
+		if(cmd.indirectBufferCount < 1) {
 			glDrawArraysIndirect(glprimitivetype, BUFFER_OFFSET(cmd.indirectBufferOffset));
 		} else {
 			glMultiDrawArraysIndirect(glprimitivetype, BUFFER_OFFSET(cmd.indirectBufferOffset), cmd.indirectBufferCount, cmd.indirectBuffer->getArrayStride());
@@ -619,16 +619,14 @@ void Graphics::draw(const DrawIndexedCommand &cmd)
 	GLenum gldatatype = OpenGL::getGLIndexDataType(cmd.indexType);
 
 	gl.bindBuffer(BUFFERUSAGE_INDEX, cmd.indexBuffer->getHandle());
-
-		// Note: OpenGL doesn't support indirect indexed draws with a non-zero
-		// index buffer offset.
-		glDrawElementsIndirect(glprimitivetype, gldatatype, BUFFER_OFFSET(cmd.indirectBufferOffset));
 	
 	
 	if (cmd.indirectBuffer != nullptr)
 	{
 		gl.bindBuffer(BUFFERUSAGE_INDIRECT_ARGUMENTS, (GLuint) cmd.indirectBuffer->getHandle());
-		if(cmd.indirectBufferCount > 0) {
+		if(cmd.indirectBufferCount < 1) {
+			// Note: OpenGL doesn't support indirect indexed draws with a non-zero
+			// index buffer offset.
 			glDrawElementsIndirect(glprimitivetype, gldatatype,  BUFFER_OFFSET(cmd.indirectBufferOffset));
 		} else {
 			glMultiDrawElementsIndirect(glprimitivetype, gldatatype,  BUFFER_OFFSET(cmd.indirectBufferOffset), cmd.indirectBufferCount, cmd.indirectBuffer->getArrayStride());
@@ -1646,6 +1644,13 @@ void Graphics::getAPIStats(int &shaderswitches) const
 void Graphics::initCapabilities()
 {	
 
+	/*
+	GLint no_of_extensions = 0;
+	glGetIntegerv(GL_NUM_EXTENSIONS, &no_of_extensions);
+
+	for (int i = 0; i < no_of_extensions; ++i)
+    	std::printf("%s\n",(const char*)glGetStringi(GL_EXTENSIONS, i));
+	*/
 
 	capabilities.features[FEATURE_MULTI_RENDER_TARGET_FORMATS] = true;
 	capabilities.features[FEATURE_CLAMP_ZERO] = gl.isClampZeroOneTextureWrapSupported();

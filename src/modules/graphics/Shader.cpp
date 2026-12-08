@@ -24,8 +24,6 @@
 #include "math/MathModule.h"
 #include "common/Range.h"
 
-#include <iostream>
-
 // glslang
 #include "libraries/glslang/glslang/Public/ShaderLang.h"
 #include "libraries/glslang/glslang/Public/ResourceLimits.h"
@@ -615,6 +613,11 @@ std::string Shader::createShaderStageCode(Graphics *gfx, ShaderStageType stage, 
 
 	ss << (gles ? glsl::versions[lang].glsles : glsl::versions[lang].glsl) << "\n";
 
+	if (gfx->getCapabilities().features[Graphics::FEATURE_SHADER_LAYER] && stage == SHADERSTAGE_VERTEX)
+		ss << "#extension GL_ARB_shader_viewport_layer_array : enable\n";
+		
+	
+
 	if (isGammaCorrect())
 		ss << "#define LOVE_GAMMA_CORRECT 1\n";
 	if (info.usesMRT)
@@ -623,12 +626,7 @@ std::string Shader::createShaderStageCode(Graphics *gfx, ShaderStageType stage, 
 	if (gfx->isUsingNoTextureCubeShadowBiasHack())
 		ss << "#define LOVE_NO_TEXTURECUBESHADOWBIAS_HACK 1\n";
 	
-	if (gfx->getCapabilities().features[Graphics::FEATURE_SHADER_LAYER] && stage == SHADERSTAGE_VERTEX)
-		ss << "#extension GL_ARB_shader_viewport_layer_array : enable\n";
-		
-	//if(info.language == LANGUAGE_GLSL4) {
-	//	ss << "#extension GL_ARB_shader_draw_parameters : require\n";
-	//}
+
 
 	for (const auto &def : options.defines)
 		ss << "#define " + def.first + " " + def.second + "\n";

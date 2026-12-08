@@ -54,7 +54,6 @@ ShaderStage::ShaderStage(Graphics */*gfx*/, ShaderStageType stage, const std::st
 	const char *csrc = glsl.c_str();
 	int srclen = (int) glsl.length();
 	glslangShader->setStringsWithLengths(&csrc, &srclen, 1);
-
 	bool forcedefault = false;
 	bool forwardcompat = true;
 
@@ -62,7 +61,6 @@ ShaderStage::ShaderStage(Graphics */*gfx*/, ShaderStageType stage, const std::st
 	{
 		const char *stagename = "unknown";
 		getConstant(stage, stagename);
-
 		std::string err = "Error validating " + std::string(stagename) + " shader:\n\n"
 			+ std::string(glslangShader->getInfoLog()) + "\n"
 			+ std::string(glslangShader->getInfoDebugLog());
